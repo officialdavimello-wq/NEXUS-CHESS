@@ -51,6 +51,7 @@ function makeRoom(a, b, id = randomBytes(3).toString("hex").toUpperCase()) {
   rooms.set(id, room); publicRooms.set(id, room);
   send(a.ws, "matched", { color:"w", roomId:id, opponent:b.name, state:snapshot(room) });
   send(b.ws, "matched", { color:"b", roomId:id, opponent:a.name, state:snapshot(room) });
+  room.interval = setInterval(() => tick(room), 1000);
   return room;
 }
 function leaveQueue(client) {
@@ -107,7 +108,8 @@ function handle(client, msg) {
       const room = rooms.get(String(msg.roomId || "").toUpperCase());
       if (!room || room.status !== "waiting" || room.players.b) return send(client.ws,"error",{message:"Código inválido ou sala cheia."});
       room.players.b=client; client.color="b"; client.roomId=room.id; room.started=true; room.status="playing"; room.turnStartedAt=Date.now();
-      broadcast(room,"matched",{roomId:room.id,state:snapshot(room)});
+      send(room.players.w.ws,"matched",{color:"w",roomId:room.id,opponent:client.name,state:snapshot(room)});
+      send(room.players.b.ws,"matched",{color:"b",roomId:room.id,opponent:room.players.w.name,state:snapshot(room)});
       room.interval=setInterval(()=>tick(room),1000); update(room); break;
     }
     case "move": {
