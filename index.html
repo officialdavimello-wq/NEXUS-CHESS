@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#10141d"><meta name="description" content="NEXUS CHESS — jogue xadrez contra o bot ou desafie jogadores online.">
+<title>NEXUS CHESS</title>
+<style>
+:root{color-scheme:dark;--bg:#0d1119;--panel:#171e2a;--panel2:#202a39;--line:#2d394b;--text:#edf3fb;--muted:#9aa9bc;--accent:#8b5cf6;--gold:#d9a441;--light:#e7e1d5;--dark:#718096}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 20% 0%,#1c2440 0,transparent 42%),var(--bg);color:var(--text);font:15px Inter,system-ui,Segoe UI,sans-serif;min-height:100vh}
+header{height:70px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 clamp(16px,4vw,54px);background:#0d1119d9;position:sticky;top:0;z-index:3;backdrop-filter:blur(16px)}
+.brand{font-weight:900;letter-spacing:.16em;font-size:20px}.brand span{color:#a78bfa}.sub{font-size:10px;color:var(--muted);letter-spacing:.25em;margin-top:3px}
+main{max-width:1240px;margin:28px auto;padding:0 18px;display:grid;grid-template-columns:minmax(300px,700px) minmax(280px,360px);gap:24px;align-items:start}
+.panel{background:linear-gradient(150deg,#1a2230,#131a25);border:1px solid var(--line);border-radius:16px;box-shadow:0 18px 50px #0003}
+.board-panel{padding:18px}.board-top,.board-bottom{display:flex;justify-content:space-between;align-items:center;padding:6px 4px 12px;color:var(--muted);font-size:13px}.player{display:flex;gap:10px;align-items:center}.avatar{width:30px;height:30px;border-radius:9px;background:#333e54;display:grid;place-items:center;font-weight:800;color:#ddd}.clock{font-variant-numeric:tabular-nums;background:#0a0f17;padding:7px 12px;border-radius:8px;font-weight:800;color:#fff}.clock.active{background:#f1f5f9;color:#111827}
+.board{width:100%;aspect-ratio:1;display:grid;grid-template-columns:repeat(8,1fr);overflow:hidden;border-radius:8px;box-shadow:0 8px 30px #0007;touch-action:manipulation}.sq{position:relative;display:grid;place-items:center;cursor:pointer;user-select:none;min-width:0}.sq.light{background:var(--light)}.sq.dark{background:var(--dark)}.sq.selected{box-shadow:inset 0 0 0 5px #a78bfa}.sq.last{background-image:linear-gradient(#eab30866,#eab30866)}.sq.check{background-image:radial-gradient(circle,#ef4444b5,#ef444455 65%,transparent 75%)}.piece{font-family:"DejaVu Sans",serif;font-size:clamp(25px,5.6vw,55px);line-height:1;filter:drop-shadow(0 2px 1px #0004)}.white-piece{color:#fff;text-shadow:0 1px 2px #333,0 0 2px #222}.black-piece{color:#20242b;text-shadow:0 1px 1px #fff8}.coord{position:absolute;font-size:10px;font-weight:800;opacity:.75;left:4px;top:2px}.light .coord{color:#657083}.dark .coord{color:#f5f0e7}.hint{position:absolute;width:24%;height:24%;border-radius:50%;background:#1c283c66}.hint.capture{width:88%;height:88%;border:5px solid #1c283c66;background:transparent}
+.side{display:grid;gap:16px}.side .panel{padding:18px}.side h2{margin:0 0 14px;font-size:16px}.tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px}.btn{border:1px solid var(--line);background:var(--panel2);color:var(--text);padding:11px 13px;border-radius:10px;font-weight:700;cursor:pointer;transition:.15s}.btn:hover{border-color:#a78bfa;transform:translateY(-1px)}.btn.primary{background:linear-gradient(120deg,#7c3aed,#5b46bb);border:0}.btn:disabled{opacity:.4;cursor:not-allowed;transform:none}.actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.status{padding:11px 12px;border-radius:10px;background:#0c121c;color:#c5d1e0;font-size:13px;line-height:1.5;margin-bottom:12px}.field{width:100%;background:#0c121c;border:1px solid var(--line);border-radius:9px;padding:11px;color:white;margin:7px 0 10px}.move-list{height:210px;overflow:auto;background:#0c121c;border-radius:10px;padding:8px;font-size:13px}.move-row{display:grid;grid-template-columns:30px 1fr 1fr;padding:5px 8px;border-bottom:1px solid #202a39}.muted{color:var(--muted);font-size:12px}.hidden{display:none!important}.promotion{position:fixed;inset:0;background:#000a;display:grid;place-items:center;z-index:8}.promotion-card{background:var(--panel);padding:20px;border:1px solid var(--line);border-radius:14px}.promotion-options{display:flex;gap:8px;margin-top:12px}.promotion-options button{font-size:36px;width:58px;height:58px}.footer{max-width:1240px;margin:0 auto 30px;padding:0 18px;color:#718096;font-size:11px}
+@media(max-width:850px){main{grid-template-columns:1fr;max-width:680px;margin:16px auto}.side{grid-template-columns:1fr 1fr}.side .panel:first-child{grid-column:1/-1}.board-panel{padding:12px}}@media(max-width:520px){header{height:60px}.brand{font-size:17px}.side{grid-template-columns:1fr}.side .panel:first-child{grid-column:auto}.board-panel{padding:8px}.piece{font-size:clamp(24px,10vw,45px)}}
+</style>
+</head>
+<body>
+<header><div><div class="brand">NEXUS <span>CHESS</span></div><div class="sub">THINK. PLAY. CONQUER.</div></div><div class="muted" id="connection">Modo local</div></header>
+<main>
+<section class="panel board-panel">
+ <div class="board-top"><div class="player"><div class="avatar" id="top-avatar">N</div><span id="top-name">Adversário</span></div><div class="clock" id="top-clock">10:00</div></div>
+ <div class="board" id="board" aria-label="Tabuleiro de xadrez"></div>
+ <div class="board-bottom"><div class="player"><div class="avatar">♟</div><span id="bottom-name">Você</span></div><div class="clock" id="bottom-clock">10:00</div></div>
+</section>
+<aside class="side">
+ <section class="panel"><h2>Escolha seu modo</h2><div class="status" id="status">Prepare suas peças. Escolha uma modalidade para começar.</div>
+ <div class="tabs"><button class="btn primary" id="bot-btn">Jogar contra bot</button><button class="btn" id="online-btn">Multiplayer</button></div>
+ <div id="bot-options" style="margin-top:14px"><label class="muted">Dificuldade do bot</label><select class="field" id="difficulty"><option value="1">Iniciante</option><option value="5" selected>Intermediário</option><option value="10">Avançado</option><option value="15">Especialista</option></select><button class="btn primary" id="start-bot" style="width:100%">Nova partida contra bot</button></div>
+ <div id="online-options" class="hidden" style="margin-top:14px"><input class="field" id="player-name" maxlength="20" placeholder="Seu apelido (opcional)"><button class="btn primary" id="find-match" style="width:100%">Encontrar adversário</button><div class="muted" style="text-align:center;margin:10px">ou crie uma sala privada</div><button class="btn" id="create-room" style="width:100%">Criar sala e copiar código</button><div style="display:flex;gap:6px;margin-top:8px"><input class="field" id="room-code" placeholder="Código da sala" style="margin:0"><button class="btn" id="join-room">Entrar</button></div><button class="btn hidden" id="cancel-search" style="width:100%;margin-top:8px">Cancelar busca</button></div>
+ <div class="actions"><button class="btn" id="flip">Girar tabuleiro</button><button class="btn" id="new-game">Reiniciar</button><button class="btn" id="undo">Desfazer</button><button class="btn" id="resign">Desistir</button></div>
+ </section>
+ <section class="panel"><h2>Movimentos</h2><div class="move-list" id="moves"><div class="muted">Os movimentos aparecerão aqui.</div></div><div class="muted" style="margin-top:10px" id="game-meta">Partida local • 10 min</div></section>
+ <section class="panel"><h2>Capturas</h2><div id="captured" class="muted">Nenhuma peça capturada.</div><div class="actions"><button class="btn" id="offer-draw">Oferecer empate</button><button class="btn" id="sound">Som: ligado</button></div></section>
+</aside>
+</main>
+<div class="footer">NEXUS CHESS • Jogue com respeito. Partidas online dependem da disponibilidade do servidor.</div>
+<div class="promotion hidden" id="promotion"><div class="promotion-card"><b>Escolha a peça da promoção</b><div class="promotion-options" id="promotion-options"></div></div></div>
+<script type="module">
+import { Chess } from "https://esm.sh/chess.js@1.4.0";
+const $=id=>document.getElementById(id), glyph={wk:"♔",wq:"♕",wr:"♖",wb:"♗",wn:"♘",wp:"♙",bk:"♚",bq:"♛",br:"♜",bb:"♝",bn:"♞",bp:"♟"};
+let game=new Chess(),orientation="w",selected=null,legal=[],lastMove=null,mode="bot",botBusy=false,ws=null,myColor="w",roomId=null,online=false,searching=false,clocks={w:600000,b:600000},clockTimer=null,turnAt=Date.now(),soundOn=true,stockfish=null,pendingMove=null,botDepth=5;
+const files="abcdefgh";
+function status(t){$("status").textContent=t}
+function pieceAt(sq){return game.get(sq)}
+function squareName(f,r){return files[f]+(8-r)}
+function render(){
+ const board=$("board");board.innerHTML="";
+ const rows=orientation==="w"?[0,1,2,3,4,5,6,7]:[7,6,5,4,3,2,1,0],cols=orientation==="w"?[0,1,2,3,4,5,6,7]:[7,6,5,4,3,2,1,0];
+ const check=game.isCheck()?game.turn():null;
+ for(const r of rows)for(const f of cols){const sq=squareName(f,r),p=pieceAt(sq),el=document.createElement("div");el.className="sq "+((f+r)%2===0?"light":"dark");el.dataset.square=sq;
+ if(lastMove&&(lastMove.from===sq||lastMove.to===sq))el.classList.add("last");if(selected===sq)el.classList.add("selected");if(check&&p?.color===check)el.classList.add("check");
+ if((orientation==="w"&&f===0)||(orientation==="b"&&f===7)){const c=document.createElement("span");c.className="coord";c.textContent=8-r;el.append(c)}
+ if((orientation==="w"&&r===7)||(orientation==="b"&&r===0)){const c=document.createElement("span");c.className="coord";c.style.left="auto";c.style.right="4px";c.style.top="auto";c.style.bottom="2px";c.textContent=files[f];el.append(c)}
+ if(p){const span=document.createElement("span");span.className="piece "+(p.color==="w"?"white-piece":"black-piece");span.textContent=glyph[p.color+p.type];el.append(span)}
+ if(legal.some(m=>m.to===sq)){const h=document.createElement("span");h.className="hint"+(p?" capture":"");el.append(h)}
+ el.addEventListener("click",()=>tap(sq));board.append(el)}
+ renderMoves();renderCaptured();updateClocks();
+}
+function tap(sq){if(botBusy||online&&(!ws||myColor!==game.turn()))return;const p=pieceAt(sq);if(selected&&legal.some(m=>m.to===sq)){const opts=legal.filter(m=>m.to===sq);if(opts.some(m=>m.promotion)){pendingMove={from:selected,to:sq};showPromotion()}else makeMove(selected,sq);return}if(p&&p.color===game.turn()&&(!online||p.color===myColor)){selected=sq;legal=game.moves({square:sq,verbose:true});}else{selected=null;legal=[]}render()}
+function showPromotion(){const wrap=$("promotion");wrap.classList.remove("hidden");$("promotion-options").innerHTML="";for(const t of ["q","r","b","n"]){const b=document.createElement("button");b.className="btn";b.textContent=glyph[game.turn()+t];b.onclick=()=>{wrap.classList.add("hidden");makeMove(pendingMove.from,pendingMove.to,t);pendingMove=null};$("promotion-options").append(b)}}
+function makeMove(from,to,promotion="q"){try{const m=game.move({from,to,promotion});lastMove={from:m.from,to:m.to};selected=null;legal=[];if(online)send({type:"move",from,to,promotion});render();if(game.isGameOver())finishLocal();else if(mode==="bot"&&game.turn()!==myColor)botMove();}catch{}}
+function renderMoves(){const hist=game.history();$("moves").innerHTML=hist.length?"":"<div class='muted'>Os movimentos aparecerão aqui.</div>";for(let i=0;i<hist.length;i+=2){const row=document.createElement("div");row.className="move-row";row.innerHTML="<span>"+(i/2+1)+".</span><span>"+hist[i]+"</span><span>"+(hist[i+1]||"")+"</span>";$("moves").append(row)}$("moves").scrollTop=$("moves").scrollHeight}
+function renderCaptured(){const start={w:{p:8,n:2,b:2,r:2,q:1},b:{p:8,n:2,b:2,r:2,q:1}},cap={w:[],b:[]};for(const m of game.history({verbose:true}))if(m.captured)cap[m.color].push(m.captured);$("captured").textContent="Brancas: "+(cap.w.map(t=>glyph["b"+t]).join(" ")||"—")+"   Pretas: "+(cap.b.map(t=>glyph["w"+t]).join(" ")||"—")}
+function updateClocks(){const c={...clocks};if(mode==="online"&&online){const el=Date.now()-turnAt;c[game.turn()]=Math.max(0,c[game.turn()]-el)}const fmt=n=>{n=Math.max(0,Math.ceil(n/1000));return Math.floor(n/60)+":"+String(n%60).padStart(2,"0")};$("top-clock").textContent=fmt(c[orientation==="w"?"b":"w"]);$("bottom-clock").textContent=fmt(c[orientation]);$("top-clock").classList.toggle("active",game.turn()=== (orientation==="w"?"b":"w"));$("bottom-clock").classList.toggle("active",game.turn()===orientation)}
+function finishLocal(){if(game.isCheckmate())status("Xeque-mate! "+(game.turn()==="w"?"Pretas":"Brancas")+" venceram.");else if(game.isStalemate())status("Empate por afogamento.");else if(game.isDraw())status("Empate.");else status("Partida encerrada.");}
+function reset(){if(ws&&online){send({type:"resign"})}game=new Chess();lastMove=null;selected=null;legal=[];botBusy=false;clocks={w:600000,b:600000};turnAt=Date.now();render();status("Nova partida pronta.");}
+function initEngine(){try{stockfish=new Worker("https://cdn.jsdelivr.net/npm/stockfish@16.0.0/src/stockfish-16.0.0-lite-single-03e3232.js");stockfish.onmessage=e=>{const line=String(e.data);if(line.startsWith("bestmove")){const uci=line.split(" ")[1];if(uci&&uci!=="(none)"){const from=uci.slice(0,2),to=uci.slice(2,4),promotion=uci[4]||"q";makeMove(from,to,promotion)}botBusy=false;}};stockfish.postMessage("uci");return true}catch{return false}}
+function botMove(){if(game.isGameOver())return;botBusy=true;status("O bot está pensando…");if(!stockfish&&!initEngine()){const ms=game.moves({verbose:true});const m=ms[Math.floor(Math.random()*ms.length)];setTimeout(()=>{if(m)makeMove(m.from,m.to,m.promotion||"q");botBusy=false},450);return}stockfish.postMessage("position fen "+game.fen());stockfish.postMessage("go depth "+botDepth)}
+function connect(){return new Promise((resolve,reject)=>{if(ws?.readyState===1)return resolve();const url=window.NEXUS_WS_URL||localStorage.getItem("nexus-ws-url")||"wss://SEU-SERVIDOR-RAILWAY.up.railway.app";if(url.includes("SEU-SERVIDOR"))return reject(new Error("Servidor multiplayer ainda não foi conectado."));ws=new WebSocket(url);ws.onopen=()=>{ $("connection").textContent="Servidor conectado";send({type:"hello",name:$("player-name").value||"Jogador"});resolve()};ws.onerror=()=>reject(new Error("Não foi possível conectar ao servidor."));ws.onclose=()=>{$("connection").textContent="Desconectado";online=false};ws.onmessage=e=>onServer(JSON.parse(e.data))})}
+function send(o){if(ws?.readyState===1)ws.send(JSON.stringify(o))}
+function onServer(m){if(m.type==="searching"){searching=true;$("cancel-search").classList.remove("hidden");status("Procurando um adversário…")}if(m.type==="search-cancelled"){searching=false;$("cancel-search").classList.add("hidden");status("Busca cancelada.")}if(m.type==="room-created"){roomId=m.roomId;$("room-code").value=roomId;status("Sala "+roomId+" criada. Envie o código para seu amigo.");navigator.clipboard?.writeText(roomId).catch(()=>{})}if(m.type==="matched"){roomId=m.roomId;if(m.color)myColor=m.color;online=true;mode="online";game=new Chess(m.state?.fen);clocks=m.state?.clocks||clocks;turnAt=Date.now();$("bottom-name").textContent="Você ("+(myColor==="w"?"brancas":"pretas")+")";$("top-name").textContent=m.opponent||"Adversário";status("Partida online iniciada. Você joga de "+(myColor==="w"?"brancas":"pretas")+".");$("game-meta").textContent="Sala "+roomId+" • Online";render()}if(m.type==="state"&&m.state){const s=m.state;if(s.fen&&s.fen!==game.fen()){game=new Chess(s.fen);lastMove=s.history?.length?{from:s.history.at(-1).from,to:s.history.at(-1).to}:null}clocks=s.clocks||clocks;turnAt=Date.now();if(s.status!=="playing")status(s.status==="checkmate"?"Xeque-mate. Resultado: "+s.result:"Partida encerrada: "+s.status+" ("+s.result+")");render()}if(m.type==="error")status(m.message);if(m.type==="opponent-disconnected")status("O adversário desconectou. Aguardando reconexão…");if(m.type==="draw-offer"&&confirm("O adversário ofereceu empate. Aceitar?"))send({type:"accept-draw"});else if(m.type==="draw-offer")send({type:"decline-draw"})}
+$("bot-btn").onclick=()=>{$("bot-options").classList.remove("hidden");$("online-options").classList.add("hidden");$("bot-btn").classList.add("primary");$("online-btn").classList.remove("primary");mode="bot";online=false;status("Modo contra bot selecionado.")};
+$("online-btn").onclick=()=>{$("online-options").classList.remove("hidden");$("bot-options").classList.add("hidden");$("online-btn").classList.add("primary");$("bot-btn").classList.remove("primary");mode="online";status("Entre na fila ou crie uma sala privada.")};
+$("start-bot").onclick=()=>{mode="bot";online=false;myColor="w";botDepth=Number($("difficulty").value);$("bottom-name").textContent="Você";$("top-name").textContent="NEXUS BOT";$("game-meta").textContent="Contra bot • profundidade "+botDepth;reset()};
+$("find-match").onclick=async()=>{try{await connect();mode="online";send({type:"find-match"})}catch(e){status(e.message)}};
+$("cancel-search").onclick=()=>send({type:"cancel-search"});
+$("create-room").onclick=async()=>{try{await connect();mode="online";send({type:"create-room"})}catch(e){status(e.message)}};
+$("join-room").onclick=async()=>{try{await connect();mode="online";send({type:"join-room",roomId:$("room-code").value.trim()})}catch(e){status(e.message)}};
+$("flip").onclick=()=>{orientation=orientation==="w"?"b":"w";render()};
+$("new-game").onclick=reset;
+$("undo").onclick=()=>{if(online){status("Desfazer não está disponível em partidas online.");return}game.undo();if(mode==="bot"&&game.history().length)game.undo();lastMove=null;render();status("Movimento desfeito.")};
+$("resign").onclick=()=>{if(online)send({type:"resign"});else{status("Você desistiu da partida.");game=new Chess();render()}};
+$("offer-draw").onclick=()=>{if(online)send({type:"offer-draw"});else status("Empate pode ser declarado quando a posição permitir.")};
+$("sound").onclick=()=>{soundOn=!soundOn;$("sound").textContent="Som: "+(soundOn?"ligado":"desligado")};
+setInterval(()=>{if(mode==="online"&&online)updateClocks()},250);
+render();
+</script>
+</body></html>
